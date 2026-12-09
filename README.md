@@ -8,12 +8,12 @@ For people who want it from the heart but never quite start. Zenna is a gamified
 
 ## Features
 
-- Daily quest card: push-ups, sit-ups, steps, study ✓, No-Fap ✓, plus any custom quests
+- Daily quest card: push-ups, sit-ups, back rows, steps, study ✓, No-Fap ✓, plus any custom quests
 - Month calendar heatmap; tap any day to edit it in a slide-up sheet
 - Streaks (current and best) for every tick quest and for "full clear" days
 - XP, levels, titles (Unawakened → Sovereign) and attributes (STR / AGI / INT / WIL)
 - Today's ring: one arc per quest, filling as you log
-- Trend chart of push-ups, sit-ups or steps against your target
+- Trend chart of push-ups, sit-ups, back rows or steps against your target
 - Editable daily targets, CSV export to the clipboard
 
 ## How it's built
@@ -35,7 +35,7 @@ js/app.js       data, sync and rendering
 Day document shape:
 
 ```json
-{ "pu": 50, "su": 40, "st": 8200, "study": 1, "nf": 1, "c": { "h1abc": 1 }, "j": "journal text", "u": 1765300000000 }
+{ "pu": 50, "su": 40, "br": 30, "st": 8200, "study": 1, "nf": 1, "c": { "h1abc": 1 }, "j": "journal text", "u": 1765300000000 }
 ```
 
 ## Running it

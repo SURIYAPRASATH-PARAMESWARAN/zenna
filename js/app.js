@@ -1,5 +1,5 @@
 // Zenna — app logic. Data model is unchanged from v1 so saved days keep loading:
-//   collection data/users/<id>:  d-YYYY-MM-DD {pu,su,st,study,nf,c:{id:val},j,u}   and   cfg {habits,goals,u}
+//   collection data/users/<id>:  d-YYYY-MM-DD {pu,su,br,st,study,nf,c:{id:val},j,u}   and   cfg {habits,goals,u}
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,16 +14,17 @@ const LS = 'ascent-v1';
 const TITLES = [[50,'Sovereign'],[35,'Ascendant'],[20,'Warden'],[10,'Ironbound'],[5,'Initiate'],[1,'Unawakened']];
 
 let days = {};
-let cfg = {habits: [], goals: {pu: 50, su: 50, st: 8000}, u: 0};
+let cfg = {habits: [], goals: {pu: 50, su: 50, br: 30, st: 8000}, u: 0};
 let col = null, view = new Date(), metric = 'pu', sheetKey = null, newKind = 'tick';
 view.setDate(1);
 const timers = {};
 
 /* ---------- habits ---------- */
-const G = () => cfg.goals || {pu: 50, su: 50, st: 8000};
+const G = () => ({pu: 50, su: 50, br: 30, st: 8000, ...(cfg.goals || {})});
 const CORE = () => [
   {f:'pu', name:'Push-ups', kind:'num',  c:'--pu', step:5,   goal:G().pu},
   {f:'su', name:'Sit-ups',  kind:'num',  c:'--su', step:5,   goal:G().su},
+  {f:'br', name:'Back rows', kind:'num', c:'--br', step:5,   goal:G().br},
   {f:'st', name:'Steps',    kind:'num',  c:'--st', step:500, goal:G().st},
   {f:'study', name:'Study', kind:'tick', c:'--sd'},
   {f:'nf', name:'No-Fap',   kind:'tick', c:'--nf'},
@@ -37,7 +38,7 @@ const frac = (k, h) => { const v = get(k, h);
 const counted = () => ALL().filter(h => h.kind === 'tick' || h.goal);
 const cleared = k => !!days[k] && counted().every(h => frac(k, h) >= 1);
 const score = k => { const hs = counted(); return hs.reduce((a, h) => a + frac(k, h), 0) / hs.length; };
-const xpOf = d => { let x = (d.pu||0) + (d.su||0) + Math.floor((d.st||0)/100) + (d.study===1?50:0) + (d.nf===1?50:0);
+const xpOf = d => { let x = (d.pu||0) + (d.su||0) + (d.br||0) + Math.floor((d.st||0)/100) + (d.study===1?50:0) + (d.nf===1?50:0);
   for (const v of Object.values(d.c || {})) x += v === 1 ? 20 : 0; return x; };
 
 /* ---------- storage + sync ---------- */
@@ -76,7 +77,7 @@ function renderLevel(){
 
 /* ---------- render: ring ---------- */
 function renderRing(){
-  const hs = CORE(), W = 240, sw = 11, gap = 4;
+  const hs = CORE(), W = 240, sw = 10, gap = 3;
   let out = '';
   hs.forEach((h, i) => {
     const r = W/2 - sw/2 - 6 - i * (sw + gap), C = 2 * Math.PI * r, p = frac(TODAY, h);
@@ -84,7 +85,7 @@ function renderRing(){
     out += `<circle class="arc" cx="120" cy="120" r="${r}" stroke="var(${h.c})" stroke-width="${sw}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.max(p, .001))}" opacity="${p ? 1 : 0}"/>`;
   });
   const ring = $('#ring');
-  if (!ring.children.length) ring.innerHTML = out;
+  if (ring.children.length !== hs.length * 2) ring.innerHTML = out;
   else { // update in place so arcs animate
     const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); tmp.innerHTML = out;
     [...tmp.children].forEach((n, i) => { const o = ring.children[i];
@@ -143,7 +144,7 @@ function renderCal(){
 /* ---------- render: chart ---------- */
 function renderChart(){
   const s = $('#chart'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const names = {pu:'Push-ups', su:'Sit-ups', st:'Steps'};
+  const names = {pu:'Push-ups', su:'Sit-ups', br:'Back rows', st:'Steps'};
   $('#cTitle').textContent = `${names[metric]} in ${MONTHS[view.getMonth()]}`;
   const y0 = view.getFullYear(), m0 = view.getMonth(), n = new Date(y0, m0+1, 0).getDate(), g = G()[metric];
   const ks = [...Array(n)].map((_, i) => key(new Date(y0, m0, i+1)));
@@ -174,7 +175,7 @@ function renderSettings(){
     ? cfg.habits.map(h => `<div class="hl"><span>${esc(h.name)} <span class="mute small">${h.kind === 'tick' ? 'tick' : 'number'}</span></span><button data-del="${esc(h.id)}">Remove</button></div>`).join('')
     : '<p class="mute small">No extra quests yet. Add anything you want to show up for daily.</p>';
   const g = G();
-  for (const [id, f] of [['#gPu','pu'],['#gSu','su'],['#gSt','st']]) if (document.activeElement !== $(id)) $(id).value = g[f];
+  for (const [id, f] of [['#gPu','pu'],['#gSu','su'],['#gBr','br'],['#gSt','st']]) if (document.activeElement !== $(id)) $(id).value = g[f];
 }
 function renderSheet(){
   if (!sheetKey) return; const d = parse(sheetKey);
@@ -221,13 +222,13 @@ $('#hKind').onclick = e => { const b = e.target.closest('button'); if (!b) retur
   for (const x of $('#hKind').children) x.classList.toggle('on', x === b); };
 $('#hForm').onsubmit = e => { e.preventDefault(); const n = $('#hName').value.trim(); if (!n) return;
   setCfg({habits: [...cfg.habits, {id: 'h' + Date.now().toString(36), name: n, kind: newKind}]}); $('#hName').value = ''; };
-for (const [id, f] of [['#gPu','pu'],['#gSu','su'],['#gSt','st']])
+for (const [id, f] of [['#gPu','pu'],['#gSu','su'],['#gBr','br'],['#gSt','st']])
   $(id).onchange = e => setCfg({goals: {...G(), [f]: Math.max(0, +e.target.value || 0)}});
 $('#csv').onclick = async () => {
   const hs = cfg.habits, q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
-  const rows = [['date','pushups','situps','steps','study','nofap', ...hs.map(h => h.name), 'journal'].map(q).join(',')];
+  const rows = [['date','pushups','situps','backrows','steps','study','nofap', ...hs.map(h => h.name), 'journal'].map(q).join(',')];
   for (const k of Object.keys(days).sort()){ const d = days[k];
-    rows.push([k, d.pu, d.su, d.st, d.study, d.nf, ...hs.map(h => (d.c || {})[h.id]), d.j].map(q).join(',')); }
+    rows.push([k, d.pu, d.su, d.br, d.st, d.study, d.nf, ...hs.map(h => (d.c || {})[h.id]), d.j].map(q).join(',')); }
   try { await navigator.clipboard.writeText(rows.join('\n')); $('#csvMsg').textContent = 'Copied. Paste it into Excel or Sheets.'; }
   catch(err){ $('#csvMsg').textContent = 'Your browser blocked the copy.'; }
 };
@@ -237,7 +238,7 @@ const roChart = new ResizeObserver(renderChart); roChart.observe($('#chart'));
 function apply(snap){
   const live = !snap.metadata?.fromCache; let changed = false; const seen = new Set();
   for (const doc of snap.docs){ const id = doc.id, r = doc.data(); seen.add(id); if (timers[id]) continue;
-    if (id === 'cfg'){ if ((r.u || 0) >= (cfg.u || 0)){ cfg = {habits: [], goals: {pu:50, su:50, st:8000}, ...r}; changed = true; } else if (live) write('cfg', cfg, 0); continue; }
+    if (id === 'cfg'){ if ((r.u || 0) >= (cfg.u || 0)){ cfg = {habits: [], goals: {pu:50, su:50, br:30, st:8000}, ...r}; changed = true; } else if (live) write('cfg', cfg, 0); continue; }
     if (!id.startsWith('d-')) continue; const k = id.slice(2), l = days[k];
     if (!l || (r.u || 0) >= (l.u || 0)){ days[k] = {...r}; changed = true; } else if (live) write(id, l, 0);
   }
