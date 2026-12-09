@@ -1,6 +1,8 @@
-# Ascent
+# Zenna
 
-A gamified daily habit tracker styled like a game's system window. Clear your daily quests to light a floor of the Tower, earn XP and level up.
+*From A to Z, one day at a time.*
+
+For people who want it from the heart but never quite start. Zenna is a gamified daily habit tracker styled like a game's system window. Clear your daily quests to light a floor of the Tower, earn XP and level up.
 
 **Live app:** runs as a Claude artifact. Data syncs between phone and laptop through the signed-in owner's private Claude storage.
 
