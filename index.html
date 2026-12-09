@@ -1,328 +1,103 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zenna</title>
-<meta name="claude:search" content="Zenna is a gamified daily habit tracker styled like a game's system window: you log push-ups, sit-ups, steps, study and other habits each day, write a journal entry, and earn XP, levels and streaks. It shows a month calendar table, a tower that lights a floor for every fully cleared day, and a bar chart of reps or steps. Similar to a habit tracker, workout log or RPG quest log.">
-<script type="application/json" class="claude-artifacts-manifest">{"desktop":[]}</script>
+<meta name="claude:search" content="Zenna is a daily habit tracker: a large ring shows today's progress on push-ups, sit-ups, steps, study and No-Fap, with steppers and switches to log them and a journal box. Below are streak counts, a month calendar heatmap you tap to edit any day, a trend chart, and settings for custom quests and targets. Similar to an activity ring, habit tracker or workout log.">
+<meta name="theme-color" content="#0c0f15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a game's system window talking to one player — terse, a little ominous, rewarding.
-   IDEA: the Tower — every day you fully clear your quests lights one floor; you climb by showing up.
-   PICTURE: the tower itself, floors for this month, lit crimson when cleared, beside your stat sheet.
-   COLOUR and TYPE: wine-black ground, bone ink, crimson for progress, ice-cyan for stats; Oxanium for HUD, Barlow for text.
-   LAYOUT: status + tower, today's quest, streaks, the month ledger, the chart, then forge-a-quest settings. */
-:root{color-scheme:light dark;--bg:light-dark(#f3ede2,#120c0e);--panel:light-dark(#fffaf1,#1c1316);--line:light-dark(#d9cdbb,#3a272c);--ink:light-dark(#1a1214,#efe7da);--mute:light-dark(#6d5d58,#a8968f);--red:light-dark(#d01f37,#ff3b4f);--ice:light-dark(#0b6f99,#6fd6ff);--dim:light-dark(#ecd9d4,#3b1d23)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.hud{font-family:Oxanium,system-ui,sans-serif}
-h2{font-size:24px;line-height:1.1;margin:0 0 14px}
-.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.scroll{overflow-x:auto}
-input,textarea,select,button{font:inherit;color:inherit}
-input[type=number],input[type=text],select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
-.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-family:Oxanium,sans-serif;font-weight:700}
-.btn.hot{background:var(--red);border-color:var(--red);color:#fff}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
 
-<style>
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:stretch}
-.sheet{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:clamp(16px,2.5vw,28px);position:relative}
-.sheet::before{content:"";position:absolute;inset:6px;border:1px solid var(--line);border-radius:6px;pointer-events:none;opacity:.6}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;text-wrap:balance}
-.sub{color:var(--mute);margin:6px 0 18px}
-.lvl{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.lvl b{font:800 clamp(52px,8vw,84px)/1 Oxanium,sans-serif;color:var(--red)}
-.lvl span{font:700 20px Oxanium,sans-serif}
-.xp{height:12px;border-radius:6px;background:var(--dim);overflow:hidden;margin:10px 0 4px}
-.xp i{display:block;height:100%;background:var(--red);width:0;transition:width .6s ease}
-.small{font-size:14px;color:var(--mute)}
-.attrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-.attrs div{border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
-.attrs b{display:block;font:800 26px Oxanium,sans-serif;color:var(--ice)}
-.attrs small{font-size:13px;color:var(--mute)}
-.towerbox{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
-.towerbox .fig{min-height:320px}
-.sync{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:12px}
-.sync i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.sync.ok i{background:var(--ice)}.sync.bad i{background:var(--red)}
-@media(max-width:760px){.top{grid-template-columns:1fr}.attrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<header class="band"><div class="wrap top">
-  <section class="sheet">
-    <h1>Zenna</h1>
-    <p class="sub">From A to Z, one day at a time. Clear your daily quests to climb.</p>
-    <div class="lvl"><b id="lvN">1</b><span id="lvT">Unawakened</span></div>
-    <div class="xp"><i id="xpBar"></i></div>
-    <div class="small" id="xpTxt">0 XP</div>
-    <div class="attrs">
-      <div><b id="aSTR">1</b><small>Strength</small></div>
-      <div><b id="aAGI">1</b><small>Agility</small></div>
-      <div><b id="aINT">1</b><small>Intellect</small></div>
-      <div><b id="aWIL">1</b><small>Will</small></div>
+<header class="bar">
+  <div class="wrap">
+    <span class="mark">Zenna</span>
+    <div class="lv"><span class="mute" id="lvTitle">Unawakened</span><b id="lvN">Level 1</b></div>
+    <i class="sync" id="sync" title="Connecting"></i>
+  </div>
+  <div class="xp" title="XP to next level"><i id="xpBar"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="today">
+    <div class="ringwrap">
+      <svg id="ring" viewBox="0 0 240 240" aria-hidden="true"></svg>
+      <div class="ringc"><b id="ringN">0/5</b><span id="ringL">quests done</span></div>
     </div>
-    <div class="sync" id="sync"><i></i><span>Connecting your save file…</span></div>
-    <div id="inst"></div>
+    <div>
+      <h1 id="dateH">Today</h1>
+      <p class="status" id="status">From A to Z, one day at a time.</p>
+      <div class="rows" id="todayRows"></div>
+      <textarea class="jr" id="jr" placeholder="Journal: what's on your mind today?" aria-label="Journal for today"></textarea>
+    </div>
   </section>
-  <section class="towerbox">
-    <div class="hud" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong id="twT">The Tower</strong><span class="small" id="twS"></span></div>
-    <div class="fig"><svg id="tower" role="img" aria-label="Tower of floors, one per day this month"></svg></div>
+
+  <section class="sec">
+    <div class="sechead"><h2>Streaks</h2><span class="mute small" id="xpTxt"></span></div>
+    <div class="streaks" id="streaks"></div>
   </section>
-</div></header>
 
-<style>
-.quest{border:1px solid var(--red);border-radius:10px;background:var(--panel);padding:clamp(16px,2.5vw,28px)}
-.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
-.qi{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}
-.qi label{font-size:14px;color:var(--mute)}
-.qi input{width:100%;font:700 22px Oxanium,sans-serif}
-.qi .meter{height:6px;border-radius:3px;background:var(--dim);overflow:hidden}.qi .meter i{display:block;height:100%;background:var(--red)}
-.tick{min-height:44px;width:100%;border-radius:8px;border:1px dashed var(--line);background:transparent;cursor:pointer;font:700 16px Oxanium,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
-.tick.on{border:1px solid var(--red);background:var(--red);color:#fff}
-.tick.no{border-style:solid;color:var(--mute)}
-.warn{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--dim);border-radius:4px}
-.jr{width:100%;min-height:90px;resize:vertical}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap quest">
-  <div class="qhead"><h2 style="margin:0">Daily quest</h2><span class="hud" id="qDate"></span></div>
-  <div id="penalty"></div>
-  <div class="qgrid" id="qGrid"></div>
-  <label class="small" for="qJ">Journal — what's on your mind</label>
-  <textarea id="qJ" class="jr" placeholder="Write anything. It saves as you type."></textarea>
-  <p class="small" style="margin:8px 0 0">Steps: a web page can't read your phone's step counter, so copy today's number from Google Fit / Samsung Health / Apple Health into here.</p>
-</div></section>
+  <div class="duo">
+  <section class="sec">
+    <div class="sechead">
+      <h2 id="mTitle">Month</h2>
+      <div class="nav">
+        <button class="ib" id="mPrev" aria-label="Previous month">‹</button>
+        <button class="pill" id="mNow">Today</button>
+        <button class="ib" id="mNext" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span>Less</span><i style="background:var(--track)"></i><i style="background:color-mix(in oklab,var(--pu) 40%,var(--track))"></i><i style="background:var(--pu)"></i><span>More</span><span style="margin-left:14px">Ringed day = every quest cleared. Tap any day to edit it.</span></div>
+  </section>
 
-<style>
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel);min-width:140px}
-.chip b{font:800 28px Oxanium,sans-serif;color:var(--red)}.chip.cold b{color:var(--mute)}
-.chip div{font-size:14px;color:var(--mute)}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Streaks</h2>
-  <div class="chips" id="chips"></div>
-</div></section>
-
-<style>
-.mnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.mnav h2{margin:0;flex:1;min-width:180px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.d{font:700 15px Oxanium,sans-serif;white-space:nowrap;position:sticky;left:0;background:var(--bg);z-index:1}
-tr.today td{background:var(--dim)}
-tr.future{opacity:.45}
-td input[type=number]{width:86px;padding:6px 8px;text-align:right}
-td .tick{min-height:36px;width:44px}
-td textarea{width:220px;min-height:36px;height:36px;padding:6px 8px;resize:none;transition:height .15s}
-td textarea:focus{height:120px}
-.clr{font:800 15px Oxanium,sans-serif;color:var(--red)}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <div class="mnav">
-    <h2 id="mTitle">Month</h2>
-    <button class="btn" id="mPrev" aria-label="Previous month">‹</button>
-    <button class="btn" id="mNow">This month</button>
-    <button class="btn" id="mNext" aria-label="Next month">›</button>
+  <section class="sec">
+    <div class="sechead">
+      <h2 id="cTitle">Trend</h2>
+      <div class="seg" id="seg">
+        <button class="pill on" data-m="pu">Push-ups</button>
+        <button class="pill" data-m="su">Sit-ups</button>
+        <button class="pill" data-m="st">Steps</button>
+      </div>
+    </div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Daily totals for the month"></svg></div>
+  </section>
   </div>
-  <div class="scroll"><table id="tbl"></table></div>
-  <p class="small">Tap a journal cell to expand it. ✦ marks a fully cleared day.</p>
-</div></section>
 
-<style>
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button.on{background:var(--ice);border-color:var(--ice);color:var(--bg)}
-.chart{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap chart">
-  <div class="mnav"><h2 id="cTitle">Push-ups this month</h2>
-    <div class="seg" id="seg"><button class="btn on" data-m="pu">Push-ups</button><button class="btn" data-m="su">Sit-ups</button><button class="btn" data-m="st">Steps</button></div></div>
-  <div class="fig"><svg id="chart" role="img" aria-label="Daily bar chart"></svg></div>
-</div></section>
+  <details class="set">
+    <summary>Quests and targets</summary>
+    <div class="setgrid">
+      <div>
+        <h3>Add a quest</h3>
+        <form class="field" id="hForm">
+          <input type="text" id="hName" maxlength="30" placeholder="Cold shower, read 10 pages…" aria-label="Quest name">
+          <div class="kind" id="hKind"><button type="button" class="on" data-k="tick">Tick</button><button type="button" data-k="num">Number</button></div>
+          <button class="go">Add quest</button>
+        </form>
+        <div id="hList" style="margin-top:14px"></div>
+      </div>
+      <div>
+        <h3>Daily targets</h3>
+        <label class="tg">Push-ups <input type="number" min="0" id="gPu" inputmode="numeric"></label>
+        <label class="tg">Sit-ups <input type="number" min="0" id="gSu" inputmode="numeric"></label>
+        <label class="tg">Steps <input type="number" min="0" step="500" id="gSt" inputmode="numeric"></label>
+        <p class="mute small">A day counts as cleared when every target is hit and every tick quest is on.</p>
+        <button class="pill" id="csv">Copy all data as CSV</button> <span class="mute small" id="csvMsg"></span>
+      </div>
+    </div>
+  </details>
 
-<style>
-.forge{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-.forge>div{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:18px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.row input[type=text]{flex:1;min-width:140px}
-.hl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.goals label{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-bottom:8px}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap forge">
-  <div>
-    <h2>Forge a new quest</h2>
-    <form class="row" id="hForm">
-      <input type="text" id="hName" maxlength="30" placeholder="e.g. Cold shower, Read 10 pages" aria-label="Quest name">
-      <select id="hKind" aria-label="Quest type"><option value="tick">Tick</option><option value="num">Number</option></select>
-      <button class="btn hot">Add</button>
-    </form>
-    <div id="hList"></div>
-  </div>
-  <div class="goals">
-    <h2>Daily targets</h2>
-    <label>Push-ups <input type="number" min="0" id="gPu"></label>
-    <label>Sit-ups <input type="number" min="0" id="gSu"></label>
-    <label>Steps <input type="number" min="0" step="500" id="gSt"></label>
-    <p class="small">A day is fully cleared when every target is hit and every tick quest is done.</p>
-    <button class="btn" id="csv">Copy all data as CSV</button> <span class="small" id="csvMsg"></span>
-  </div>
-</div></section>
+  <p class="foot">Steps: copy today's count from Google Fit or Samsung Health. Your data syncs privately across every device you open Zenna on.</p>
+</main>
 
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
-const TODAY=key(new Date());
-const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const LS='ascent-v1';
-let days={},cfg={habits:[],goals:{pu:50,su:50,st:8000},u:0};
-let col=null,view=new Date();view.setDate(1);let metric='pu';
-const timers={};
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH">
+  <div class="grab"></div>
+  <header><h2 id="sheetH">Day</h2><button class="pill" id="sheetX">Done</button></header>
+  <div class="rows" id="sheetRows"></div>
+  <textarea class="jr" id="sheetJ" placeholder="Journal for this day" aria-label="Journal for this day"></textarea>
+</aside>
 
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');if(o.days)days=o.days;if(o.cfg)cfg=o.cfg}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days,cfg}))}catch(e){}}
-function setSync(t,c){const s=$('#sync');s.className='sync '+(c||'');s.querySelector('span').textContent=t}
-function write(id,obj,delay){saveLocal();if(!col){return}
-  clearTimeout(timers[id]);setSync('Saving…');
-  timers[id]=setTimeout(()=>{delete timers[id];col.doc(id).set(obj).then(()=>setSync('Synced across your devices','ok')).catch(()=>setSync('Save failed — saved on this device, will retry on next edit','bad'))},delay??500)}
-function setDay(k,patch,delay){days[k]={...(days[k]||{}),...patch,u:Date.now()};write('d-'+k,days[k],delay);render()}
-function setCfg(patch){cfg={...cfg,...patch,u:Date.now()};write('cfg',cfg,300);render()}
-
-const G=()=>cfg.goals||{pu:50,su:50,st:8000};
-const ticks=()=>cfg.habits.filter(h=>h.kind==='tick');
-const val=(k,f)=>(days[k]||{})[f];
-const cval=(k,id)=>((days[k]||{}).c||{})[id];
-function cleared(k){const d=days[k];if(!d)return false;const g=G();
-  return (d.pu||0)>=g.pu&&(d.su||0)>=g.su&&(d.st||0)>=g.st&&d.study===1&&d.nf===1&&ticks().every(h=>cval(k,h.id)===1)}
-function xpOf(d){let x=(d.pu||0)+(d.su||0)+Math.floor((d.st||0)/100)+(d.study===1?50:0)+(d.nf===1?50:0);
-  for(const v of Object.values(d.c||{}))x+=v===1?20:0;return x}
-function shift(k,n){const d=parse(k);d.setDate(d.getDate()+n);return key(d)}
-function streak(p){let k=TODAY;if(!p(k))k=shift(k,-1);let n=0;while(p(k)&&n<5000){n++;k=shift(k,-1)}return n}
-function best(p){const ks=Object.keys(days).sort();if(!ks.length)return 0;let k=ks[0],b=0,c=0,i=0;
-  while(k<=TODAY&&i<5000){if(p(k)){c++;b=Math.max(b,c)}else c=0;k=shift(k,1);i++}return b}
-const TITLES=[[50,'Sovereign'],[35,'Ascendant'],[20,'Warden'],[10,'Ironbound'],[5,'Initiate'],[1,'Unawakened']];
-
-function renderStats(){let xp=0,pu=0,su=0,st=0,sd=0;
-  for(const d of Object.values(days)){xp+=xpOf(d);pu+=d.pu||0;su+=d.su||0;st+=d.st||0;sd+=d.study===1?1:0}
-  const lv=Math.floor(Math.sqrt(xp/60))+1,lo=60*(lv-1)**2,hi=60*lv**2;
-  $('#lvN').textContent=lv;$('#lvT').textContent=TITLES.find(t=>lv>=t[0])[1];
-  $('#xpBar').style.width=Math.min(100,(xp-lo)/(hi-lo)*100)+'%';
-  $('#xpTxt').textContent=`${xp.toLocaleString()} XP · ${(hi-xp).toLocaleString()} to level ${lv+1}`;
-  $('#aSTR').textContent=1+Math.floor((pu+su)/250);$('#aAGI').textContent=1+Math.floor(st/50000);
-  $('#aINT').textContent=1+Math.floor(sd/5);$('#aWIL').textContent=1+Math.floor(best(k=>val(k,'nf')===1)/3)}
-
-function renderTower(){const s=$('#tower'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const now=new Date(),n=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
-  const tw=Math.min(W*.62,240),x0=(W-tw)/2,top=34,fh=(H-top-14)/n;let out='',lit=0;
-  out+=`<polygon points="${W/2},4 ${x0+tw*.32},${top} ${x0+tw*.68},${top}" fill="var(--red)"/>`;
-  for(let i=0;i<n;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i+1)),y=H-14-(i+1)*fh;
-    const c=cleared(k),p=!c&&days[k]&&xpOf(days[k])>0,fut=k>TODAY;if(c)lit++;
-    const inset=(i%2)*4;
-    out+=`<rect x="${x0+inset}" y="${y+1}" width="${tw-inset*2}" height="${Math.max(1,fh-2)}" rx="2" fill="${c?'var(--red)':p?'var(--dim)':'none'}" stroke="${fut?'var(--line)':c?'var(--red)':'var(--mute)'}" stroke-opacity="${fut?.6:.7}"/>`;
-    if(k===TODAY)out+=`<rect x="${x0-10}" y="${y+fh/2-2}" width="6" height="4" fill="var(--ice)"/><rect x="${x0+tw+4}" y="${y+fh/2-2}" width="6" height="4" fill="var(--ice)"/>`}
-  out+=`<rect x="${x0-14}" y="${H-12}" width="${tw+28}" height="6" rx="2" fill="var(--line)"/>`;
-  s.innerHTML=out;const tot=Object.keys(days).filter(k=>k<=TODAY&&cleared(k)).length;
-  $('#twT').textContent=`Floor ${tot}`;$('#twS').textContent=`${lit} of ${n} floors lit in ${MONTHS[now.getMonth()]}`}
-
-function numBox(lbl,f,goal){const v=val(TODAY,f)??'';const pct=goal?Math.min(100,(+v||0)/goal*100):0;
-  return `<div class="qi"><label for="q-${f}">${lbl}${goal?` · target ${goal.toLocaleString()}`:''}</label><input type="number" min="0" inputmode="numeric" id="q-${f}" data-k="${TODAY}" data-f="${f}" value="${esc(v)}"><div class="meter"><i style="width:${pct}%"></i></div></div>`}
-function tickBox(lbl,f,on,cid){return `<div class="qi"><label>${esc(lbl)}</label><button class="tick ${on?'on':''}" data-k="${TODAY}" data-f="${f}"${cid?` data-c="${esc(cid)}"`:''} aria-pressed="${on}">${on?'✓ Done':'Not yet'}</button></div>`}
-function renderQuest(){const q=$('.quest');const d=new Date();
-  $('#qDate').textContent=`${WD[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  const y=shift(TODAY,-1);$('#penalty').innerHTML=days[y]&&!cleared(y)&&!cleared(TODAY)?'<p class="warn">Yesterday\'s quest was not cleared. The streak resets unless you clear today.</p>':cleared(TODAY)?'<p class="warn" style="border-color:var(--ice)">Quest cleared. A new floor is lit.</p>':'';
-  if(q.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return;
-  const g=G();let h=numBox('Push-ups','pu',g.pu)+numBox('Sit-ups','su',g.su)+numBox('Steps','st',g.st)+tickBox('Study','study',val(TODAY,'study')===1)+tickBox('No-Fap','nf',val(TODAY,'nf')===1);
-  for(const x of cfg.habits)h+=x.kind==='tick'?tickBox(x.name,'c',cval(TODAY,x.id)===1,x.id):`<div class="qi"><label for="qc-${esc(x.id)}">${esc(x.name)}</label><input type="number" min="0" id="qc-${esc(x.id)}" data-k="${TODAY}" data-f="c" data-c="${esc(x.id)}" value="${esc(cval(TODAY,x.id)??'')}"></div>`;
-  $('#qGrid').innerHTML=h;$('#qJ').value=val(TODAY,'j')||''}
-
-function renderChips(){const list=[['Full clear',cleared],['Study',k=>val(k,'study')===1],['No-Fap',k=>val(k,'nf')===1]];
-  for(const h of ticks())list.push([h.name,k=>cval(k,h.id)===1]);
-  $('#chips').innerHTML=list.map(([n,p])=>{const s=streak(p);return `<div class="chip ${s?'':'cold'}"><b>${s}</b> <span class="small">day${s===1?'':'s'}</span><div>${esc(n)} · best ${best(p)}</div></div>`}).join('')}
-
-function renderTable(){const t=$('#tbl');$('#mTitle').textContent=`${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
-  if(t.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return;
-  const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();const hs=cfg.habits;
-  let h=`<thead><tr><th>Day</th><th>Push-ups</th><th>Sit-ups</th><th>Steps</th><th>Study</th><th>No-Fap</th>${hs.map(x=>`<th>${esc(x.name)}</th>`).join('')}<th>Journal</th><th>Clear</th></tr></thead><tbody>`;
-  for(let i=1;i<=n;i++){const dt=new Date(view.getFullYear(),view.getMonth(),i),k=key(dt),fut=k>TODAY;
-    const num=f=>`<td><input type="number" min="0" inputmode="numeric" aria-label="${f} ${k}" data-k="${k}" data-f="${f}" value="${esc(val(k,f)??'')}"${fut?' disabled':''}></td>`;
-    const tk=(f,on,cid)=>`<td><button class="tick ${on?'on':''}" data-k="${k}" data-f="${f}"${cid?` data-c="${esc(cid)}"`:''} aria-pressed="${on}" aria-label="${f} ${k}"${fut?' disabled':''}>${on?'✓':''}</button></td>`;
-    h+=`<tr class="${k===TODAY?'today':''} ${fut?'future':''}"><td class="d">${WD[dt.getDay()]} ${i}</td>${num('pu')}${num('su')}${num('st')}${tk('study',val(k,'study')===1)}${tk('nf',val(k,'nf')===1)}`;
-    for(const x of hs)h+=x.kind==='tick'?tk('c',cval(k,x.id)===1,x.id):`<td><input type="number" min="0" aria-label="${esc(x.name)} ${k}" data-k="${k}" data-f="c" data-c="${esc(x.id)}" value="${esc(cval(k,x.id)??'')}"${fut?' disabled':''}></td>`;
-    h+=`<td><textarea data-k="${k}" data-f="j" aria-label="Journal ${k}"${fut?' disabled':''}>${esc(val(k,'j')||'')}</textarea></td><td class="clr">${cleared(k)?'✦':''}</td></tr>`}
-  t.innerHTML=h+'</tbody>'}
-
-function renderChart(){const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const names={pu:'Push-ups',su:'Sit-ups',st:'Steps'};$('#cTitle').textContent=`${names[metric]} — ${MONTHS[view.getMonth()]}`;
-  const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),g=G()[metric];
-  const vs=[...Array(n)].map((_,i)=>+val(key(new Date(view.getFullYear(),view.getMonth(),i+1)),metric)||0);
-  const mx=Math.max(g,...vs,1)*1.12,L=W<520?34:48,B=24,T=10,pw=W-L-8,ph=H-B-T,bw=pw/n;
-  const y=v=>T+ph-(v/mx)*ph;let o='';
-  for(let i=0;i<=4;i++){const v=mx/4*i;o+=`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v>=1000?(v/1000).toFixed(1)+'k':Math.round(v)}</text>`}
-  vs.forEach((v,i)=>{const hit=v>=g&&v>0;o+=`<rect x="${L+i*bw+bw*.15}" y="${y(v)}" width="${bw*.7}" height="${T+ph-y(v)}" rx="2" fill="${hit?'var(--red)':'var(--ice)'}" fill-opacity="${hit?1:.55}"/>`;
-    if(W>=520||i%5===0)o+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${i+1}</text>`});
-  o+=`<line x1="${L}" x2="${W-8}" y1="${y(g)}" y2="${y(g)}" stroke="var(--red)" stroke-dasharray="5 4"/><text x="${W-10}" y="${y(g)-6}" text-anchor="end" font-size="12" fill="var(--red)">target ${g.toLocaleString()}</text>`;
-  s.innerHTML=o}
-
-function renderForge(){$('#hList').innerHTML=cfg.habits.length?cfg.habits.map(h=>`<div class="hl"><span>${esc(h.name)} <span class="small">· ${h.kind==='tick'?'tick':'number'}</span></span><button class="btn" data-del="${esc(h.id)}">Remove</button></div>`).join(''):'<p class="small">No custom quests yet. Add anything you want to track daily.</p>';
-  const g=G();for(const [id,f] of [['#gPu','pu'],['#gSu','su'],['#gSt','st']])if(document.activeElement!==$(id))$(id).value=g[f]}
-
-function render(){renderStats();renderTower();renderQuest();renderChips();renderTable();renderChart();renderForge()}
-
-function edit(el){const k=el.dataset.k,f=el.dataset.f,c=el.dataset.c;
-  if(el.tagName==='BUTTON'){const on=(c?cval(k,c):val(k,f))===1?0:1;
-    if(c)setDay(k,{c:{...((days[k]||{}).c||{}),[c]:on}});else setDay(k,{[f]:on});return}
-  if(f==='j'){setDay(k,{j:el.value},900);return}
-  const v=el.value===''?null:Math.max(0,Math.round(+el.value));
-  if(c)setDay(k,{c:{...((days[k]||{}).c||{}),[c]:v}});else setDay(k,{[f]:v})}
-document.addEventListener('click',e=>{const b=e.target.closest('button.tick');if(b&&!b.disabled)edit(b);
-  const d=e.target.closest('[data-del]');if(d){if(d.dataset.sure){setCfg({habits:cfg.habits.filter(h=>h.id!==d.dataset.del)})}else{d.dataset.sure=1;d.textContent='Sure?';d.classList.add('hot')}}});
-document.addEventListener('change',e=>{const el=e.target;if(el.matches('input[data-k]'))edit(el)});
-document.addEventListener('input',e=>{const el=e.target;if(el.matches('textarea[data-k]'))edit(el)});
-$('#qJ').addEventListener('input',e=>setDay(TODAY,{j:e.target.value},900));
-document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)render()},50));
-$('#mPrev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
-$('#mNext').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
-$('#mNow').onclick=()=>{view=new Date();view.setDate(1);render()};
-$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=b.dataset.m;for(const x of $('#seg').children)x.classList.toggle('on',x===b);renderChart()};
-$('#hForm').onsubmit=e=>{e.preventDefault();const n=$('#hName').value.trim();if(!n)return;
-  setCfg({habits:[...cfg.habits,{id:'h'+Date.now().toString(36),name:n,kind:$('#hKind').value}]});$('#hName').value=''};
-for(const [id,f] of [['#gPu','pu'],['#gSu','su'],['#gSt','st']])$(id).onchange=e=>setCfg({goals:{...G(),[f]:Math.max(0,+e.target.value||0)}});
-$('#csv').onclick=async()=>{const hs=cfg.habits,ks=Object.keys(days).sort();
-  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const rows=[['date','pushups','situps','steps','study','nofap',...hs.map(h=>h.name),'journal'].map(q).join(',')];
-  for(const k of ks){const d=days[k];rows.push([k,d.pu,d.su,d.st,d.study,d.nf,...hs.map(h=>(d.c||{})[h.id]),d.j].map(q).join(','))}
-  try{await navigator.clipboard.writeText(rows.join('\n'));$('#csvMsg').textContent='Copied — paste into Excel or Sheets.'}catch(err){$('#csvMsg').textContent='Copy was blocked by the browser.'}};
-const ro1=new ResizeObserver(renderTower);ro1.observe($('#tower'));
-const ro2=new ResizeObserver(renderChart);ro2.observe($('#chart'));
-
-function apply(snap){const live=!snap.metadata?.fromCache;let changed=false;const seen=new Set();
-  for(const doc of snap.docs){const id=doc.id,r=doc.data();seen.add(id);if(timers[id])continue;
-    if(id==='cfg'){if((r.u||0)>=(cfg.u||0)){cfg={habits:[],goals:{pu:50,su:50,st:8000},...r};changed=true}else if(live)write('cfg',cfg,0);continue}
-    if(!id.startsWith('d-'))continue;const k=id.slice(2),l=days[k];
-    if(!l||(r.u||0)>=(l.u||0)){days[k]={...r};changed=true}else if(live)write(id,l,0)}
-  if(live){for(const k of Object.keys(days))if(!seen.has('d-'+k)&&days[k].u)write('d-'+k,days[k],0);
-    if(!seen.has('cfg')&&cfg.u)write('cfg',cfg,0);setSync('Synced across your devices','ok')}
-  if(changed){saveLocal();render()}}
-
-loadLocal();render();
-(async()=>{const fail=m=>setSync(m,'bad');
-  const t=setTimeout(()=>{if(!col)fail('Cloud not reachable yet — saving on this device')},15000);
-  try{const db=await window.claude?.use('db'),user=await window.claude?.use('user');
-    if(!db||!user){clearTimeout(t);return fail('Open this inside Claude (signed in) to sync — saving on this device only')}
-    const id=await user.id();col=db.collection('data/users/'+id);
-    col.onSnapshot(s=>{clearTimeout(t);apply(s)},()=>{clearTimeout(t);fail('Sync error — saving on this device')});
-    const dk=await window.claude.use('desktop');const st=await dk?.install?.state?.();
-    if(st==='available'){$('#inst').innerHTML='<button class="btn" id="instB" style="margin-top:12px">Install as desktop app</button>';$('#instB').onclick=()=>dk.install.request()}
-  }catch(e){clearTimeout(t);fail('Sync unavailable — saving on this device only')}})();
-}
-</script>
+<script src="js/app.js"></script>
 </body></html>

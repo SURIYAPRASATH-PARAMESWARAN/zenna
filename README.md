@@ -9,22 +9,28 @@ For people who want it from the heart but never quite start. Zenna is a gamified
 ## Features
 
 - Daily quest card: push-ups, sit-ups, steps, study ✓, No-Fap ✓, plus any custom quests
-- Month table with one row per day and an expandable journal cell
+- Month calendar heatmap; tap any day to edit it in a slide-up sheet
 - Streaks (current and best) for every tick quest and for "full clear" days
 - XP, levels, titles (Unawakened → Sovereign) and attributes (STR / AGI / INT / WIL)
-- The Tower: one floor per day of the month, lit when fully cleared
-- Bar chart of push-ups, sit-ups or steps against your target
+- Today's ring: one arc per quest, filling as you log
+- Trend chart of push-ups, sit-ups or steps against your target
 - Editable daily targets, CSV export to the clipboard
 
 ## How it's built
 
-A single file, `index.html`, with no build step and no framework.
+No build step and no framework: plain HTML, CSS and JavaScript.
+
+```
+index.html      markup only
+css/app.css     design tokens (colours, type) and all styles
+js/app.js       data, sync and rendering
+```
 
 | Piece | How |
 |---|---|
 | Storage | `claude.use("db")`, collection `data/users/<id>`: one doc per day (`d-YYYY-MM-DD`) plus `cfg` |
 | Sync | per-doc last-write-wins on the `u` timestamp; a localStorage copy for offline use |
-| Charts | hand-drawn SVG, redrawn by a `ResizeObserver` |
+| UI | SVG progress ring, calendar heatmap with a bottom-sheet day editor, SVG trend chart |
 
 Day document shape:
 
