@@ -151,3 +151,4 @@ details.set[open] summary::after{transform:rotate(45deg)}
 
 /* wide screens: calendar and trend share a row */
 @media(min-width:980px){.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;border-top:1px solid var(--hair)}.duo>.sec{border-top:0}.duo .fig{height:340px}}
+.inst{height:36px;padding:0 14px;font-size:14px}

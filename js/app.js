@@ -255,6 +255,8 @@ loadLocal(); render();
     if (!db || !user){ clearTimeout(t); return fail('Open Zenna inside Claude, signed in, to sync. Saving on this device only.'); }
     const id = await user.id(); col = db.collection('data/users/' + id);
     col.onSnapshot(s => { clearTimeout(t); apply(s); }, () => { clearTimeout(t); fail('Sync error. Saving on this device.'); });
+    try { const dk = await window.claude.use('desktop'); const st = await dk?.install?.state?.();
+      if (st === 'available'){ const b = $('#inst'); b.hidden = false; b.onclick = () => dk.install.request(); } } catch(e){}
   } catch(e){ clearTimeout(t); fail('Sync unavailable. Saving on this device only.'); }
 })();
 }
